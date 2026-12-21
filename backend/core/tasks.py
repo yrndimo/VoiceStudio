@@ -47,6 +47,15 @@ def _stream_failure(update):
 
 _TERMINAL_EVENTS = frozenset({"done", "error", "cancelled"})
 
+#: How long a finished task stays in memory. Its events are persisted in
+#: ``job_events``, so a client that reconnects later replays them from SQLite;
+#: the in-memory copy only spares that read for streams that reconnect at once.
+FINISHED_TASK_TTL_S = 600.0
+#: Finished tasks kept in memory at most, whatever their age, so a long batch
+#: (one task per video, each holding its whole SSE history) cannot grow without
+#: bound within the TTL either.
+MAX_FINISHED_TASKS = 100
+
 
 def _stream_event_type(update):
     """An SSE update's event name, else its JSON ``type``, else None."""
@@ -99,6 +108,24 @@ class TaskManager:
     def __init__(self):
         self.queue = None
         self.active_tasks = {}
+
+    def _prune_finished(self, now=None):
+        """Forget finished tasks past the TTL, then the oldest beyond the cap.
+
+        Only tasks that reached EOF (``finished_at`` set) are dropped, so a
+        running or queued task, and its cancel flag, is never lost. Streams for
+        a dropped task are served from ``job_store`` (see ``/tasks/stream``).
+        """
+        now = time.monotonic() if now is None else now
+        finished = sorted(
+            (t["finished_at"], task_id)
+            for task_id, t in self.active_tasks.items()
+            if t.get("finished_at") is not None
+        )
+        excess = len(finished) - MAX_FINISHED_TASKS
+        for index, (finished_at, task_id) in enumerate(finished):
+            if index < excess or now - finished_at >= FINISHED_TASK_TTL_S:
+                del self.active_tasks[task_id]
 
     def _init_queue(self):
         if self.queue is None:
@@ -260,5 +287,9 @@ class TaskManager:
             finally:
                 await self._push_event(task_id, None)  # EOF
                 self.queue.task_done()
+                # A task id re-queued meanwhile maps to a new, unfinished task object.
+                if self.active_tasks.get(task_id) is t:
+                    t["finished_at"] = time.monotonic()
+                self._prune_finished()
 
 task_manager = TaskManager()

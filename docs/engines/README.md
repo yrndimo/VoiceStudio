@@ -73,6 +73,7 @@ Programs can read this table, per engine, from `GET /v1/audio/capabilities`
 
 **Low VRAM (4–8 GB).** Below the suggested VRAM, generation may slow down
 or fail with an out-of-memory error. Try a smaller model for interactive use.
+[Small NVIDIA GPUs](../install/small-gpus.md) collects the settings for these cards.
 
 - **OmniVoice GGUF** runs the default model at Q8_0 (~945 MB) or Q4_K_M
   (~659 MB), on CUDA, Vulkan (AMD and Intel, including integrated GPUs), Metal or

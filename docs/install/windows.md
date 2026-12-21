@@ -198,6 +198,10 @@ supported GPU, driver and wheel combination; an SDK directory on PATH alone
 does not prove a working PyTorch runtime. **Settings → Diagnostics → Run self-check** names the card instead of just
 saying "no GPU acceleration detected".
 
+On a laptop or desktop card with 4–8 GB of VRAM (RTX 4050, 4060, 3050 and
+similar), see [Small NVIDIA GPUs](small-gpus.md) for which models fit and how
+to keep Windows from spilling VRAM into slow shared memory.
+
 ## Building from source
 
 Use this for development or to run current `main`. The install script's

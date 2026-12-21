@@ -247,6 +247,15 @@ Use `bun run desktop-prod` to build and launch the production bundle, or
 publishing. See [Electron setup](../../electron/README.md) for backend
 configuration.
 
+An installer built from a fork still updates from the upstream releases unless
+you set `VOICESTUDIO_UPDATE_REPOSITORY` before `bun run dist`: `owner/name` to
+follow your fork's GitHub Releases, or `none` for no updates:
+
+```powershell
+$env:VOICESTUDIO_UPDATE_REPOSITORY = "none"
+bun run dist
+```
+
 ## HF_TOKEN persistence
 
 The **recommended path** is the in-app **Settings → Credentials** panel: it

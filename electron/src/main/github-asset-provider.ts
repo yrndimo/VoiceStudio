@@ -17,8 +17,7 @@ const { GenericProvider } = genericProviderModule;
  * it answers 302 to the same object storage the release-download host uses, and
  * it kept working while `github.com/.../releases/download/...` returned 502/504.
  */
-export const RELEASE_ASSET_API =
-  'https://api.github.com/repos/debpalash/VoiceStudio/releases/assets';
+export const RELEASE_ASSET_API = `https://api.github.com/repos/${__UPDATE_REPOSITORY__}/releases/assets`;
 
 /** Release asset name -> GitHub asset id. */
 export type ReleaseAssets = Record<string, number>;

@@ -97,6 +97,12 @@ bun run smoke-test -- --install  # also install and start the managed backend
 bun run dev:web     # maintained Electron renderer in a browser + backend
 ```
 
+Packaged builds update themselves from `debpalash/VoiceStudio` releases. A fork
+that ships its own installers sets `VOICESTUDIO_UPDATE_REPOSITORY=owner/name`
+when building, so they follow the fork's GitHub Releases, or `none` to build
+without an update feed; otherwise the next upstream release replaces the fork's
+build. The value is fixed at build time (`config/update-repository.mjs`).
+
 `bun run dev:web` starts both services:
 
 | Service | URL | What it does |

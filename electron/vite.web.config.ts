@@ -6,6 +6,7 @@ import { defineConfig } from 'vite';
 import { rewriteDevApiProxyPath } from './src/shared/web-api-routing.ts';
 import { DEFAULT_BACKEND_PORT, DEFAULT_WEB_PORT, PRODUCT_NAME } from '../config/app-config.mjs';
 import { buildCommit } from '../config/build-commit.mjs';
+import { DEFAULT_UPDATE_REPOSITORY, updateRepository } from '../config/update-repository.mjs';
 
 const root = resolve(import.meta.dirname, 'src/renderer');
 const webDist = resolve(import.meta.dirname, '../frontend/dist');
@@ -44,6 +45,7 @@ export default defineConfig({
     __APP_VERSION__: JSON.stringify(version),
     __BUILD_COMMIT__: JSON.stringify(buildCommit()),
     __WEB_DEPLOYMENT__: true,
+    __UPDATE_REPOSITORY__: JSON.stringify(updateRepository() ?? DEFAULT_UPDATE_REPOSITORY),
   },
   resolve: {
     alias: {

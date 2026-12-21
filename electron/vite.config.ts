@@ -21,6 +21,7 @@ export default defineConfig({
     __DISTRIBUTION_TARGET__: JSON.stringify('direct'),
     __MAS_APP_GROUP__: JSON.stringify(''),
     __WEB_DEPLOYMENT__: false,
+    __UPDATE_REPOSITORY__: JSON.stringify('debpalash/VoiceStudio'),
     __BLANK_WINDOW_LOCALES__: blankWindowLocales(import.meta.dirname),
   },
   resolve: {

@@ -22,9 +22,11 @@ const { autoUpdater, CancellationToken } = updaterPackage;
 // `latest/download` never serves a prerelease, so Beta resolves its release
 // through the releases API (see resolveBetaFeed).
 export type UpdateChannel = 'stable' | 'beta';
-const STABLE_FEED = 'https://github.com/debpalash/VoiceStudio/releases/latest/download';
-const RELEASES_API = 'https://api.github.com/repos/debpalash/VoiceStudio/releases?per_page=30';
-const LATEST_RELEASE_API = 'https://api.github.com/repos/debpalash/VoiceStudio/releases/latest';
+// The repository is fixed at build time (config/update-repository.mjs), so a
+// fork's installers follow the fork's releases rather than the upstream's.
+const STABLE_FEED = `https://github.com/${__UPDATE_REPOSITORY__}/releases/latest/download`;
+const RELEASES_API = `https://api.github.com/repos/${__UPDATE_REPOSITORY__}/releases?per_page=30`;
+const LATEST_RELEASE_API = `https://api.github.com/repos/${__UPDATE_REPOSITORY__}/releases/latest`;
 const GITHUB_API_HEADERS = {
   Accept: 'application/vnd.github+json',
   'User-Agent': 'VoiceStudio',
@@ -64,7 +66,7 @@ export function feedManifestName(
   return `${feedChannelName(platform, arch, distribution, channel)}${suffix}.yml`;
 }
 
-const RELEASE_DOWNLOAD = 'https://github.com/debpalash/VoiceStudio/releases/download';
+const RELEASE_DOWNLOAD = `https://github.com/${__UPDATE_REPOSITORY__}/releases/download`;
 const RELEASE_TAG = /^v(\d+)\.(\d+)\.(\d+)(?:-beta\.(\d+))?$/;
 
 /** Orders `vX.Y.Z-beta.N` below `vX.Y.Z`, as semver does. */
@@ -339,9 +341,7 @@ export async function resolveUpdateFeedUrl(
   });
   const release = matchingReleases[0]?.release;
   if (!release) throw new Error(`No Microsoft Store update feed publishes ${manifest}`);
-  return `https://github.com/debpalash/VoiceStudio/releases/download/${encodeURIComponent(
-    release.tag_name as string,
-  )}`;
+  return `${RELEASE_DOWNLOAD}/${encodeURIComponent(release.tag_name as string)}`;
 }
 
 export const UPDATE_CHANNELS = {

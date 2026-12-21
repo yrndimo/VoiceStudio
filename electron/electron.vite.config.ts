@@ -14,6 +14,7 @@ import { DISTRIBUTION_TARGET } from '../config/distributions.mjs';
 import { MAS_APP_GROUP } from '../config/mac-app-store.mjs';
 import { buildCommit } from '../config/build-commit.mjs';
 import { writeSupermetryConfig } from '../config/supermetry-app.mjs';
+import { DEFAULT_UPDATE_REPOSITORY, updateRepository } from '../config/update-repository.mjs';
 
 // The app version is single-sourced from the root package.json (CLAUDE.md,
 // Versioning). Nothing in electron/ mirrors it: the renderer reads it through
@@ -28,6 +29,9 @@ const define = {
   __DISTRIBUTION_TARGET__: JSON.stringify(DISTRIBUTION_TARGET),
   __MAS_APP_GROUP__: JSON.stringify(DISTRIBUTION_TARGET === 'mac-app-store' ? MAS_APP_GROUP : ''),
   __WEB_DEPLOYMENT__: false,
+  // A `none` build has no app-update.yml, so the updater never runs; links still
+  // need a repository to name.
+  __UPDATE_REPOSITORY__: JSON.stringify(updateRepository() ?? DEFAULT_UPDATE_REPOSITORY),
 };
 
 // OMNIVOICE_UI_PORT is canonical (the backend reads it for its origin

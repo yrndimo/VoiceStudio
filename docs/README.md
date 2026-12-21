@@ -6,7 +6,7 @@
 | --- | --- |
 | Install and troubleshoot | [Platform downloads](../README.md#platforms) · [Troubleshooting](install/troubleshooting.md) · [Upgrade from Tauri](electron-migration.md) |
 | Phone apps | [iOS and Android](mobile.md) |
-| Models and hardware | [Engine guides](engines/README.md) · [Model downloads](downloading-models.md) |
+| Models and hardware | [Engine guides](engines/README.md) · [Model downloads](downloading-models.md) · [Small GPUs (4–8 GB)](install/small-gpus.md) |
 | Speech and cloning | [Voice design](voice-design.md) · [Expressive speech](expressive-speech.md) · [Audio quality](audio-quality.md) |
 | Dubbing | [Multi-speaker guide](dubbing/multi-speaker-guide.md) · [Translation](dubbing/translation-engines.md) · [Exports](dubbing/export.md) |
 | Stories and audiobooks | [Longform guide](electron-longform.md) · [Projects](electron-projects.md) |

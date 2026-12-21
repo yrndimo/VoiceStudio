@@ -18,6 +18,7 @@ import { signMasRuntime } from './mas-runtime-bundle.mjs';
 import { APP_ID, PRODUCT_NAME } from '../config/app-config.mjs';
 import { DISTRIBUTION_PROFILE, DISTRIBUTION_TARGET } from '../config/distributions.mjs';
 import { writeSupermetryConfig } from '../config/supermetry-app.mjs';
+import { updateRepository } from '../config/update-repository.mjs';
 
 writeSupermetryConfig();
 
@@ -64,7 +65,10 @@ if (
 ) {
   throw new Error(`Unsupported Electron update channel: ${updateChannel}`);
 }
-const updateUrl = 'https://github.com/debpalash/VoiceStudio/releases/latest/download';
+// A fork sets VOICESTUDIO_UPDATE_REPOSITORY to follow its own releases, or to
+// `none` to build without an update feed (config/update-repository.mjs).
+const updateRepo = updateRepository();
+const updateUrl = updateRepo && `https://github.com/${updateRepo}/releases/latest/download`;
 
 export function distributionPackaging(target = DISTRIBUTION_TARGET) {
   if (target === 'snap-store') {
@@ -107,14 +111,18 @@ export function distributionPackaging(target = DISTRIBUTION_TARGET) {
   return {
     linuxTargets: ['AppImage', 'deb'],
     linuxExecutableName: 'voicestudio',
-    publish: {
-      provider: 'generic',
-      url: updateUrl,
-      channel: updateChannel,
-      // GitHub release downloads reject multi-range requests (HTTP 501), which
-      // turns every patch download into a full one; see updater.ts.
-      useMultipleRangeRequest: false,
-    },
+    // No feed: electron-builder writes no app-update.yml, so the app reports
+    // `no-update-config` and never checks for updates.
+    publish: updateUrl
+      ? {
+          provider: 'generic',
+          url: updateUrl,
+          channel: updateChannel,
+          // GitHub release downloads reject multi-range requests (HTTP 501), which
+          // turns every patch download into a full one; see updater.ts.
+          useMultipleRangeRequest: false,
+        }
+      : null,
   };
 }
 
